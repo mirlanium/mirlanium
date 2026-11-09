@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>HiDi — Long-Horizon Driving World Models in Foundation Feature Space</title>
+  <meta name="description" content="HiDi: an autoregressive driving world model that predicts the future directly in DINOv2 feature space." />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,300;0,6..72,400;0,6..72,500;1,6..72,400&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+  <div class="draft-banner">private draft · not public · placeholders throughout</div>
+
+  <header class="top">
+    <a href="https://mirlanium.com/research" class="wordmark">mirlanium / hidi</a>
+  </header>
+
+  <main>
+    <!-- ─── Title ─────────────────────────────────────────── -->
+    <section class="hero">
+      <p class="kicker">HiDi</p>
+      <h1>Long-Horizon Driving World Models<br />in Foundation Feature Space</h1>
+      <p class="authors">
+        <a href="https://mirlanium.com">Mirlan Karimov</a><sup>1</sup>,
+        Boyang Zheng<sup>2</sup>,
+        <span class="todo">[co-authors]</span>,
+        Marc Pollefeys<sup>1</sup>
+      </p>
+      <p class="affil"><sup>1</sup>ETH Zurich &nbsp; <sup>2</sup><span class="todo">[affiliation]</span></p>
+
+      <nav class="links">
+        <a class="pill disabled" aria-disabled="true">paper</a>
+        <a class="pill disabled" aria-disabled="true">code</a>
+        <a class="pill disabled" aria-disabled="true">models</a>
+        <a class="pill" href="#bibtex">bibtex</a>
+      </nav>
+    </section>
+
+    <!-- ─── Teaser ────────────────────────────────────────── -->
+    <figure class="teaser">
+      <div class="video-frame" data-clock>
+        <video data-src="" muted loop playsinline preload="none"></video>
+        <div class="placeholder">teaser · one continuous multi-minute rollout</div>
+        <span class="clock">t = 00:00</span>
+      </div>
+      <figcaption>
+        Every frame after the first second is generated. HiDi rolls out autoregressively in
+        768-dim DINOv2 feature space; pixels are only decoded for viewing.
+      </figcaption>
+    </figure>
+
+    <!-- ─── TL;DR ─────────────────────────────────────────── -->
+    <section class="tldr">
+      <p>
+        Driving world models that predict in full, uncompressed foundation-model features have been
+        reported to drift apart over long rollouts. We show this degradation is not intrinsic to the
+        feature space: HiDi predicts directly in DINOv2 space and stays stable over long horizons.
+      </p>
+    </section>
+
+    <!-- ─── Long-horizon gallery ─────────────────────────── -->
+    <section>
+      <h2><span class="num">01</span>Long-horizon rollouts</h2>
+      <p class="lede">Conditioned on a short real context, then fully generated. Pick a dataset.</p>
+      <div class="tabs" role="tablist" data-tabs="gallery">
+        <button role="tab" aria-selected="true" data-tab="bdd">BDD100K</button>
+        <button role="tab" data-tab="nuplan">nuPlan</button>
+        <button role="tab" data-tab="turns">nuPlan-turns</button>
+        <button role="tab" data-tab="nuscenes">nuScenes</button>
+      </div>
+      <div class="grid g2" data-panel="gallery">
+        <div class="video-frame" data-clock><video data-src="" muted loop playsinline preload="none"></video><div class="placeholder">rollout 1</div><span class="clock">t = 00:00</span></div>
+        <div class="video-frame" data-clock><video data-src="" muted loop playsinline preload="none"></video><div class="placeholder">rollout 2</div><span class="clock">t = 00:00</span></div>
+        <div class="video-frame" data-clock><video data-src="" muted loop playsinline preload="none"></video><div class="placeholder">rollout 3</div><span class="clock">t = 00:00</span></div>
+        <div class="video-frame" data-clock><video data-src="" muted loop playsinline preload="none"></video><div class="placeholder">rollout 4</div><span class="clock">t = 00:00</span></div>
+      </div>
+    </section>
+
+    <!-- ─── Comparison ───────────────────────────────────── -->
+    <section>
+      <h2><span class="num">02</span>Same context, different models</h2>
+      <p class="lede">All models start from identical frames. Videos play in sync; scrub to compare any moment.</p>
+      <div class="compare" data-sync>
+        <div class="row"><span class="label">ground truth</span><div class="video-frame thin"><video data-src="" muted playsinline preload="none"></video><div class="placeholder">ground truth</div></div></div>
+        <div class="row highlight"><span class="label">HiDi</span><div class="video-frame thin"><video data-src="" muted playsinline preload="none"></video><div class="placeholder">HiDi</div></div></div>
+        <div class="row"><span class="label">Orbis 2</span><div class="video-frame thin"><video data-src="" muted playsinline preload="none"></video><div class="placeholder">Orbis 2</div></div></div>
+        <div class="row"><span class="label">Orbis</span><div class="video-frame thin"><video data-src="" muted playsinline preload="none"></video><div class="placeholder">Orbis</div></div></div>
+        <div class="row"><span class="label">Cosmos</span><div class="video-frame thin"><video data-src="" muted playsinline preload="none"></video><div class="placeholder">Cosmos</div></div></div>
+        <div class="row"><span class="label">Vista</span><div class="video-frame thin"><video data-src="" muted playsinline preload="none"></video><div class="placeholder">Vista</div></div></div>
+        <div class="controls">
+          <button class="play" type="button">play</button>
+          <input type="range" min="0" max="1000" value="0" aria-label="scrub all videos" />
+          <span class="time">0.0 s</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ─── Quality vs horizon ───────────────────────────── -->
+    <section>
+      <h2><span class="num">03</span>Quality over the horizon</h2>
+      <p class="lede">FVD measured in windows along the rollout. A flat curve means the model is not drifting.</p>
+      <div class="chart-slot placeholder-block">chart · FVD vs. rollout time, all models (from paper)</div>
+    </section>
+
+    <!-- ─── DINO space ────────────────────────────────────── -->
+    <section>
+      <h2><span class="num">04</span>Seeing the future in DINO space</h2>
+      <p class="lede">
+        Because HiDi predicts foundation features, the future is directly readable: the same frozen
+        probes that work on real DINOv2 features work on predicted ones.
+      </p>
+      <div class="grid g3">
+        <figure><div class="video-frame"><video data-src="" muted loop playsinline preload="none"></video><div class="placeholder">decoded RGB</div></div><figcaption>decoded pixels</figcaption></figure>
+        <figure><div class="video-frame"><video data-src="" muted loop playsinline preload="none"></video><div class="placeholder">feature PCA</div></div><figcaption>predicted features (PCA)</figcaption></figure>
+        <figure><div class="video-frame"><video data-src="" muted loop playsinline preload="none"></video><div class="placeholder">probe</div></div><figcaption>segmentation / depth probe</figcaption></figure>
+      </div>
+    </section>
+
+    <!-- ─── HiDi vs LoDi ─────────────────────────────────── -->
+    <section>
+      <h2><span class="num">05</span>High-dim vs. low-dim</h2>
+      <p class="lede">
+        Same world model, same training, two latent spaces: HiDi on full 768-dim DINOv2 features,
+        LoDi on a learned 16-dim compression of them.
+      </p>
+      <div class="grid g2">
+        <figure><div class="video-frame"><video data-src="" muted loop playsinline preload="none"></video><div class="placeholder">HiDi</div></div><figcaption>HiDi · 768-dim</figcaption></figure>
+        <figure><div class="video-frame"><video data-src="" muted loop playsinline preload="none"></video><div class="placeholder">LoDi</div></div><figcaption>LoDi · 16-dim</figcaption></figure>
+      </div>
+    </section>
+
+    <!-- ─── Method ───────────────────────────────────────── -->
+    <section>
+      <h2><span class="num">06</span>Method</h2>
+      <div class="placeholder-block locked">method overview · added with the paper release</div>
+    </section>
+
+    <!-- ─── Scaling ──────────────────────────────────────── -->
+    <section>
+      <h2><span class="num">07</span>Scaling</h2>
+      <div class="placeholder-block">model size vs. long-horizon FVD · table or small chart</div>
+    </section>
+
+    <!-- ─── Failure cases ────────────────────────────────── -->
+    <section>
+      <h2><span class="num">08</span>Where it still fails</h2>
+      <p class="lede">A few honest failure modes.</p>
+      <div class="grid g3">
+        <div class="video-frame"><video data-src="" muted loop playsinline preload="none"></video><div class="placeholder">failure 1</div></div>
+        <div class="video-frame"><video data-src="" muted loop playsinline preload="none"></video><div class="placeholder">failure 2</div></div>
+        <div class="video-frame"><video data-src="" muted loop playsinline preload="none"></video><div class="placeholder">failure 3</div></div>
+      </div>
+    </section>
+
+    <!-- ─── Release ──────────────────────────────────────── -->
+    <section>
+      <h2><span class="num">09</span>Release</h2>
+      <table class="release">
+        <tr><td>HiDi world model checkpoints</td><td class="mono">soon</td></tr>
+        <tr><td>RAE decoder (DINOv2-B → pixels)</td><td class="mono">soon</td></tr>
+        <tr><td>Frozen, hashed evaluation sets</td><td class="mono">soon</td></tr>
+        <tr><td>Training &amp; evaluation code</td><td class="mono">soon</td></tr>
+      </table>
+    </section>
+
+    <!-- ─── BibTeX ───────────────────────────────────────── -->
+    <section id="bibtex">
+      <h2><span class="num">10</span>Citation</h2>
+      <div class="bib">
+        <button class="copy" type="button">copy</button>
+<pre>@article{karimov2026hidi,
+  title   = {Long-Horizon Driving World Models in Foundation Feature Space},
+  author  = {Karimov, Mirlan and Zheng, Boyang and ... and Pollefeys, Marc},
+  journal = {arXiv preprint arXiv:XXXX.XXXXX},
+  year    = {2026}
+}</pre>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <p><span class="todo">[acknowledgments: nxtAIM funding, compute]</span></p>
+    <p><a href="https://mirlanium.com">mirlanium.com</a></p>
+  </footer>
+
+  <script src="/main.js" defer></script>
+</body>
+</html>

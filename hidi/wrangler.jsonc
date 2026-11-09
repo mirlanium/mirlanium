@@ -1,0 +1,17 @@
+{
+  // HiDi project page: assets-only Worker served at hidi.mirlanium.com.
+  // Keep it private with Cloudflare Access (see README) until launch.
+  "$schema": "../node_modules/wrangler/config-schema.json",
+  "name": "hidi",
+  "compatibility_date": "2026-05-21",
+  "assets": {
+    "directory": "./public",
+    "not_found_handling": "404-page"
+  },
+  // Off so the page is reachable ONLY via hidi.mirlanium.com (which Access protects).
+  "workers_dev": false,
+  "preview_urls": false,
+  "routes": [
+    { "pattern": "hidi.mirlanium.com", "custom_domain": true }
+  ]
+}
