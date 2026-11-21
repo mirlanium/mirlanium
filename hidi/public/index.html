@@ -4,8 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="robots" content="noindex, nofollow" />
-  <title>HiDi: Autoregressive Driving World Models in High-Dimensional Semantic Space</title>
-  <meta name="description" content="HiDi generates long-horizon driving video autoregressively in uncompressed DINOv2 features." />
+  <title>HiDi: Long-Horizon World Model Pretraining in High-Dimensional Semantic Space</title>
+  <meta name="description" content="HiDi generates 16 s of driving video autoregressively in the uncompressed 768-dim feature space of a frozen DINOv2-B encoder, with a single flow matching transformer." />
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -23,7 +23,7 @@
     <!-- ─── Title ─────────────────────────────────────────── -->
     <section class="hero">
       <p class="kicker">HiDi</p>
-      <h1>Autoregressive Driving World Models<br />in High-Dimensional Semantic Space</h1>
+      <h1>Long-Horizon World Model Pretraining<br />in High-Dimensional Semantic Space</h1>
       <p class="authors">
         <a href="https://mirlanium.com">Mirlan Karimov</a><sup>1</sup>,
         Boyang Zheng<sup>2</sup>,
@@ -44,29 +44,43 @@
     <figure class="teaser">
       <div class="video-frame" data-clock>
         <video data-src="" muted loop playsinline preload="none"></video>
-        <div class="placeholder">teaser · one continuous multi-minute rollout</div>
+        <div class="placeholder">teaser · one continuous long rollout</div>
         <span class="clock">t = 00:00</span>
       </div>
       <figcaption>
-        Every frame after the first second is generated. HiDi rolls out autoregressively in
-        768-dim DINOv2 feature space; pixels are only decoded for viewing.
+        Given 0.5 s of real video, HiDi predicts the future directly in uncompressed DINOv2-B
+        feature space. Pixels are decoded from the predicted features only for viewing.
       </figcaption>
     </figure>
 
     <!-- ─── TL;DR ─────────────────────────────────────────── -->
     <section class="tldr">
       <p>
-        HiDi is the first model to generate long-horizon driving video autoregressively in
-        uncompressed foundation features: 768-dim DINOv2 patch tokens, decoded to pixels only for
-        viewing. Its rollouts stay stable, and the reason is not the size of the latent space but
-        how few autoregressive steps the model needs.
+        High-dimensional foundation features are widely believed to be unsuited to long-horizon
+        autoregressive generation. HiDi is the first world model to generate long-horizon driving
+        video in the uncompressed 768-dimensional space of a frozen DINOv2-B encoder, with a single
+        flow matching transformer and no feature compression.
+      </p>
+      <p>
+        What breaks long rollouts is not dimensionality but the number of autoregressive steps.
+        Predicting chunks of frames lowers FVD at 16 s about eightfold over single-frame targets,
+        and self-rollout fine-tuning reduces the remaining exposure bias.
       </p>
     </section>
+
+    <!-- ─── At a glance ───────────────────────────────────── -->
+    <div class="stats">
+      <div><span class="stat">16 s</span><span class="stat-k">rollouts at 10 Hz</span></div>
+      <div><span class="stat">2.4×</span><span class="stat-k">fewer parameters than Orbis 2</span></div>
+      <div><span class="stat">~40%</span><span class="stat-k">less training data</span></div>
+      <div><span class="stat">2.1×</span><span class="stat-k">faster than Orbis 2</span></div>
+      <div><span class="stat">61.6</span><span class="stat-k">mIoU, Cityscapes probe</span></div>
+    </div>
 
     <!-- ─── Long-horizon gallery ─────────────────────────── -->
     <section>
       <h2><span class="num">01</span>Long-horizon rollouts</h2>
-      <p class="lede">Conditioned on a short real context, then fully generated. Pick a dataset.</p>
+      <p class="lede">Five real context frames, then 16 s fully generated. Pick a dataset.</p>
       <div class="tabs" role="tablist" data-tabs="gallery">
         <button role="tab" aria-selected="true" data-tab="bdd">BDD100K</button>
         <button role="tab" data-tab="nuplan">nuPlan</button>
@@ -84,13 +98,14 @@
     <!-- ─── Comparison ───────────────────────────────────── -->
     <section>
       <h2><span class="num">02</span>Same context, different models</h2>
-      <p class="lede">All models start from identical frames. Videos play in sync; scrub to compare any moment.</p>
+      <p class="lede">Every model starts from the same frame. Videos play in sync; scrub to compare any moment.</p>
       <div class="compare" data-sync>
         <div class="row"><span class="label">ground truth</span><div class="video-frame thin"><video data-src="" muted playsinline preload="none"></video><div class="placeholder">ground truth</div></div></div>
-        <div class="row highlight"><span class="label">HiDi</span><div class="video-frame thin"><video data-src="" muted playsinline preload="none"></video><div class="placeholder">HiDi</div></div></div>
+        <div class="row highlight"><span class="label">HiDi + self-rollout</span><div class="video-frame thin"><video data-src="" muted playsinline preload="none"></video><div class="placeholder">HiDi + self-rollout</div></div></div>
         <div class="row"><span class="label">Orbis 2</span><div class="video-frame thin"><video data-src="" muted playsinline preload="none"></video><div class="placeholder">Orbis 2</div></div></div>
+        <div class="row"><span class="label">Cosmos 2.5</span><div class="video-frame thin"><video data-src="" muted playsinline preload="none"></video><div class="placeholder">Cosmos Predict 2.5</div></div></div>
         <div class="row"><span class="label">Orbis</span><div class="video-frame thin"><video data-src="" muted playsinline preload="none"></video><div class="placeholder">Orbis</div></div></div>
-        <div class="row"><span class="label">Cosmos</span><div class="video-frame thin"><video data-src="" muted playsinline preload="none"></video><div class="placeholder">Cosmos</div></div></div>
+        <div class="row"><span class="label">Epona</span><div class="video-frame thin"><video data-src="" muted playsinline preload="none"></video><div class="placeholder">Epona</div></div></div>
         <div class="row"><span class="label">Vista</span><div class="video-frame thin"><video data-src="" muted playsinline preload="none"></video><div class="placeholder">Vista</div></div></div>
         <div class="controls">
           <button class="play" type="button">play</button>
@@ -100,74 +115,137 @@
       </div>
     </section>
 
-    <!-- ─── Quality vs horizon ───────────────────────────── -->
+    <!-- ─── Results ──────────────────────────────────────── -->
     <section>
-      <h2><span class="num">03</span>Quality over the horizon</h2>
-      <p class="lede">FVD measured in windows along the rollout. A flat curve means the model is not drifting.</p>
-      <div class="chart-slot placeholder-block">chart · FVD vs. rollout time, all models (from paper)</div>
-    </section>
-
-    <!-- ─── DINO space ────────────────────────────────────── -->
-    <section>
-      <h2><span class="num">04</span>Seeing the future in DINO space</h2>
+      <h2><span class="num">03</span>Long-horizon quality</h2>
       <p class="lede">
-        Because HiDi predicts foundation features, the future is directly readable: the same frozen
-        probes that work on real DINOv2 features work on predicted ones.
+        FVD↓ over the first 6 s and all 16 s, on 800 clips per evaluation set. Every baseline is
+        re-evaluated under the same protocol.
       </p>
-      <div class="grid g3">
-        <figure><div class="video-frame"><video data-src="" muted loop playsinline preload="none"></video><div class="placeholder">decoded RGB</div></div><figcaption>decoded pixels</figcaption></figure>
-        <figure><div class="video-frame"><video data-src="" muted loop playsinline preload="none"></video><div class="placeholder">feature PCA</div></div><figcaption>predicted features (PCA)</figcaption></figure>
-        <figure><div class="video-frame"><video data-src="" muted loop playsinline preload="none"></video><div class="placeholder">probe</div></div><figcaption>segmentation / depth probe</figcaption></figure>
+      <div class="table-wrap">
+        <table class="results">
+          <thead>
+            <tr><th></th><th colspan="2">BDD</th><th colspan="2">nuPlan</th><th colspan="2">nuPlan-turns</th><th colspan="2">nuScenes</th></tr>
+            <tr class="sub"><th>Method</th><th>6 s</th><th>16 s</th><th>6 s</th><th>16 s</th><th>6 s</th><th>16 s</th><th>6 s</th><th>16 s</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Vista</td><td>255.2</td><td>431.0</td><td>250.4</td><td>493.1</td><td>174.6</td><td>421.8</td><td>296.5</td><td>540.8</td></tr>
+            <tr><td>Epona</td><td>529.6</td><td>613.6</td><td>306.5</td><td>440.0</td><td>256.9</td><td>383.3</td><td>281.7</td><td>368.9</td></tr>
+            <tr><td>Cosmos Predict 2.5 (driving)</td><td>101.2</td><td>125.7</td><td>125.5</td><td>175.3</td><td>193.9</td><td>330.6</td><td>181.8</td><td>240.5</td></tr>
+            <tr><td>Cosmos 3 Nano</td><td>117.2</td><td>151.7</td><td>235.7</td><td>232.1</td><td>433.5</td><td>463.8</td><td>404.2</td><td>378.3</td></tr>
+            <tr><td>Orbis<sup>*</sup></td><td>117.4</td><td>217.2</td><td>149.3</td><td>214.4</td><td>170.5</td><td>255.2</td><td>189.6</td><td>300.0</td></tr>
+            <tr><td>Orbis 2</td><td class="second">60.1</td><td>100.4</td><td>103.3</td><td class="second">113.4</td><td>115.5</td><td class="second">155.7</td><td>131.4</td><td>165.5</td></tr>
+            <tr class="ours"><td>HiDi</td><td>63.8</td><td class="second">93.5</td><td class="second">78.9</td><td>118.6</td><td class="second">112.5</td><td>168.1</td><td class="second">142.7</td><td class="second">169.0</td></tr>
+            <tr class="ours"><td>HiDi + self-rollout<sup>†</sup></td><td class="best">59.0</td><td class="best">74.1</td><td class="best">56.9</td><td class="best">77.0</td><td class="best">55.2</td><td class="best">91.6</td><td class="best">128.4</td><td class="best">149.5</td></tr>
+          </tbody>
+        </table>
       </div>
-    </section>
-
-    <!-- ─── HiDi vs LoDi ─────────────────────────────────── -->
-    <section>
-      <h2><span class="num">05</span>High-dim vs. low-dim</h2>
-      <p class="lede">
-        Same world model, same training, two latent spaces: HiDi on full 768-dim DINOv2 features,
-        LoDi on a learned 16-dim compression of them. Without chunking, both drift; with it, both
-        hold. What limits long horizons is the number of autoregressive steps.
-      </p>
-      <div class="grid g2">
-        <figure><div class="video-frame"><video data-src="" muted loop playsinline preload="none"></video><div class="placeholder">HiDi</div></div><figcaption>HiDi · 768-dim</figcaption></figure>
-        <figure><div class="video-frame"><video data-src="" muted loop playsinline preload="none"></video><div class="placeholder">LoDi</div></div><figcaption>LoDi · 16-dim</figcaption></figure>
-      </div>
+      <p class="note"><sup>*</sup>Orbis generates at 5 Hz. <sup>†</sup>Fine-tuned with additional nuPlan and nuScenes training data. Best in bold, second underlined.</p>
+      <div class="chart-slot placeholder-block">chart · FVD over four consecutive 4 s windows (paper Fig. 3)</div>
     </section>
 
     <!-- ─── Method ───────────────────────────────────────── -->
     <section>
-      <h2><span class="num">06</span>Method</h2>
-      <div class="placeholder-block">diagram · tokenizer → world model → decoder</div>
+      <h2><span class="num">04</span>Method</h2>
+      <div class="placeholder-block">diagram · paper Fig. 2 (inference · pretraining · self-rollout fine-tuning)</div>
       <div class="grid g3 method">
         <div class="card">
           <p class="card-k">HiDi Tokenizer</p>
-          <p>Frozen DINOv2-B encoder with multi-layer aggregation, paired with a trained ViT-XL RAE
-          decoder. The world model never sees pixels.</p>
+          <p>A frozen DINOv2-B encoder, averaging blocks 3, 6, 9 and 12 into 768-dim tokens, and a
+          ViT-XL decoder trained like RAE. No learned compression in between.</p>
         </div>
         <div class="card">
           <p class="card-k">Chunked prediction</p>
-          <p>Each step commits 20 future frames at once, so a 16 s rollout takes 8 autoregressive
-          steps instead of dozens. Fewer feedback steps, less accumulated error.</p>
+          <p>One flow matching transformer jointly denoises 20 future frames per step, so a 16 s
+          rollout needs only 8 autoregressive steps.</p>
         </div>
         <div class="card">
           <p class="card-k">Self-rollout fine-tuning</p>
-          <p>The model is fine-tuned on its own rollouts, directly targeting exposure bias.</p>
+          <p>In half of the fine-tuning steps the context is the model's own rollout, while the
+          target stays ground truth. This reduces exposure bias.</p>
         </div>
       </div>
-      <p class="stages">pretrain 196×336 · 87.5K steps → high-res 280×518 · 20K → self-rollout · 20K</p>
+      <p class="stages">pretrain 196×336 · 87.5K steps · ~1,500 GH200-hours → high-res 280×518 · 20K → self-rollout · 20K</p>
     </section>
 
-    <!-- ─── Scaling ──────────────────────────────────────── -->
+    <!-- ─── Fewer steps ───────────────────────────────────── -->
     <section>
-      <h2><span class="num">07</span>Scaling</h2>
-      <div class="placeholder-block">model size vs. long-horizon FVD · table or small chart</div>
+      <h2><span class="num">05</span>Fewer autoregressive steps, less degradation</h2>
+      <p class="lede">
+        Orbis 2 attributes degrading rollouts in full DINOv2 space to its dimensionality. We find the
+        degradation is governed by the number of autoregressive steps, and it appears in a
+        16-dimensional latent too.
+      </p>
+      <div class="grid g2 split">
+        <div>
+          <p class="card-k">Chunk size (FVD 16 s, range over four sets)</p>
+          <table class="mini">
+            <tr><th>frames per step</th><th>steps for 16 s</th><th>FVD 16 s</th></tr>
+            <tr><td>1 (RAE-NWM target)</td><td>160</td><td>920–1265</td></tr>
+            <tr><td>5</td><td>32</td><td>304–402</td></tr>
+            <tr><td>10</td><td>16</td><td>180–240</td></tr>
+            <tr class="ours"><td>20</td><td>8</td><td>101–164</td></tr>
+          </table>
+          <p class="note">Holding the C=20 model fixed and only changing the rollout stride shows the step count accounts for over 90% of the gain from C=5 to C=20.</p>
+        </div>
+        <div>
+          <p class="card-k">High-dim vs. low-dim (avg. over four sets)</p>
+          <table class="mini">
+            <tr><th>latent</th><th>chunk</th><th>FVD 16 s</th><th>16 s / 6 s</th></tr>
+            <tr><td>HiDi · 768-d</td><td>5</td><td>332.7</td><td>2.04</td></tr>
+            <tr class="ours"><td>HiDi · 768-d</td><td>20</td><td>136.2</td><td>1.45</td></tr>
+            <tr><td>LoDi · 16-d</td><td>5</td><td>857.3</td><td>2.43</td></tr>
+            <tr><td>LoDi · 16-d</td><td>20</td><td>383.5</td><td>1.75</td></tr>
+          </table>
+          <p class="note">More steps degrade faster in both spaces. Compression does not stabilize rollouts.</p>
+        </div>
+      </div>
     </section>
 
-    <!-- ─── Failure cases ────────────────────────────────── -->
+    <!-- ─── DINO space ────────────────────────────────────── -->
     <section>
-      <h2><span class="num">08</span>Where it still fails</h2>
-      <p class="lede">A few honest failure modes.</p>
+      <h2><span class="num">06</span>Seeing the future in DINO space</h2>
+      <p class="lede">
+        From the same predicted features, the decoder renders RGB and lightweight linear heads read
+        out segmentation and depth.
+      </p>
+      <div class="grid g3">
+        <figure><div class="video-frame"><video data-src="" muted loop playsinline preload="none"></video><div class="placeholder">decoded RGB</div></div><figcaption>decoded pixels</figcaption></figure>
+        <figure><div class="video-frame"><video data-src="" muted loop playsinline preload="none"></video><div class="placeholder">feature PCA</div></div><figcaption>predicted features (PCA)</figcaption></figure>
+        <figure><div class="video-frame"><video data-src="" muted loop playsinline preload="none"></video><div class="placeholder">seg / depth</div></div><figcaption>segmentation / depth</figcaption></figure>
+      </div>
+      <table class="mini wide">
+        <tr><th>linear probe on predictor features</th><th>Cityscapes mIoU↑</th><th>KITTI RMSE↓</th></tr>
+        <tr><td>Orbis</td><td>52.39</td><td>4.321</td></tr>
+        <tr><td>Orbis 2 (teacher forcing + diffusion forcing)</td><td>58.29</td><td>4.157</td></tr>
+        <tr class="ours"><td>HiDi</td><td>61.60</td><td>3.67</td></tr>
+        <tr class="ref"><td>frozen DINOv2-B (multi-layer), for reference</td><td>61.60</td><td>3.89</td></tr>
+      </table>
+    </section>
+
+    <!-- ─── Efficiency ───────────────────────────────────── -->
+    <section>
+      <h2><span class="num">07</span>Efficiency</h2>
+      <p class="lede">Frames per second for a 16 s rollout on one GH200 at batch size 1, including decoding.</p>
+      <table class="mini wide">
+        <tr><th>model</th><th>params</th><th>train data (h)</th><th>resolution</th><th>FPS</th></tr>
+        <tr><td>Vista</td><td>1.65B</td><td>1,735</td><td>576×1024</td><td>0.37</td></tr>
+        <tr><td>Epona</td><td>2.6B</td><td>–</td><td>512×1024</td><td>0.26</td></tr>
+        <tr><td>Cosmos Predict 2.5</td><td>2B</td><td>–</td><td>704×1280</td><td>0.18</td></tr>
+        <tr><td>Orbis</td><td>0.51B</td><td>280</td><td>288×512</td><td>0.33</td></tr>
+        <tr><td>Orbis 2</td><td>1.07B</td><td>5,890</td><td>288×512</td><td>2.21</td></tr>
+        <tr class="ours"><td>HiDi</td><td>0.45B</td><td>3,418</td><td>280×518</td><td>4.64</td></tr>
+      </table>
+      <p class="note">At 196×336, HiDi runs at 17 frames per second, faster than real time.</p>
+    </section>
+
+    <!-- ─── Limitations ──────────────────────────────────── -->
+    <section>
+      <h2><span class="num">08</span>Limitations</h2>
+      <p class="lede">
+        HiDi is a pretraining study: action conditioning and closed-loop evaluation are future work.
+        FVD can be noisy and does not establish physical or semantic consistency over long rollouts.
+      </p>
       <div class="grid g3">
         <div class="video-frame"><video data-src="" muted loop playsinline preload="none"></video><div class="placeholder">failure 1</div></div>
         <div class="video-frame"><video data-src="" muted loop playsinline preload="none"></video><div class="placeholder">failure 2</div></div>
@@ -179,10 +257,10 @@
     <section>
       <h2><span class="num">09</span>Release</h2>
       <table class="release">
-        <tr><td>HiDi world model checkpoints</td><td class="mono">soon</td></tr>
-        <tr><td>RAE decoder (DINOv2-B → pixels)</td><td class="mono">soon</td></tr>
-        <tr><td>Frozen, hashed evaluation sets</td><td class="mono">soon</td></tr>
-        <tr><td>Training &amp; evaluation code</td><td class="mono">soon</td></tr>
+        <tr><td>HiDi model weights</td><td class="mono">soon</td></tr>
+        <tr><td>HiDi Tokenizer decoder (DINOv2-B → pixels)</td><td class="mono">soon</td></tr>
+        <tr><td>Code</td><td class="mono">soon</td></tr>
+        <tr><td>Evaluation clip lists (BDD, nuPlan, nuPlan-turns, nuScenes)</td><td class="mono">soon</td></tr>
       </table>
     </section>
 
@@ -192,7 +270,7 @@
       <div class="bib">
         <button class="copy" type="button">copy</button>
 <pre>@article{karimov2026hidi,
-  title   = {{HiDi}: Autoregressive Driving World Models in High-Dimensional Semantic Space},
+  title   = {{HiDi}: Long-Horizon World Model Pretraining in High-Dimensional Semantic Space},
   author  = {Karimov, Mirlan and Zheng, Boyang and ... and Pollefeys, Marc},
   journal = {arXiv preprint arXiv:XXXX.XXXXX},
   year    = {2026}

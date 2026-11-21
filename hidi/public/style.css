@@ -224,6 +224,39 @@ h2 {
 .card-k { font-family: var(--font-mono); font-size: 12px; color: var(--accent); margin-bottom: 8px; }
 .stages { font-family: var(--font-mono); font-size: 12px; color: var(--muted); margin-top: 14px; text-align: center; }
 
+/* ─── Stats row ─── */
+.stats {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 12px;
+  margin: 56px 0 0;
+  padding: 24px 0;
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  text-align: center;
+}
+.stat { display: block; font-size: 30px; line-height: 1.1; }
+.stat-k { display: block; font-family: var(--font-mono); font-size: 11px; color: var(--muted); margin-top: 6px; }
+
+/* ─── Tables ─── */
+.table-wrap { overflow-x: auto; }
+.results, .mini { width: 100%; border-collapse: collapse; font-size: 15px; font-variant-numeric: tabular-nums; }
+.results th, .mini th { font-family: var(--font-mono); font-size: 11px; font-weight: 400; color: var(--muted); padding: 6px 8px; border-bottom: 1px solid var(--border); text-align: right; }
+.results th:first-child, .mini th:first-child { text-align: left; }
+.results td, .mini td { padding: 7px 8px; border-bottom: 1px solid var(--faint); text-align: right; white-space: nowrap; }
+.results td:first-child, .mini td:first-child { text-align: left; }
+.results thead tr:first-child th { text-align: center; border-bottom: 0; }
+.results tr.sub th { text-align: right; }
+.results tr.ours td, .mini tr.ours td { background: var(--faint); }
+.results tr.ours td:first-child, .mini tr.ours td:first-child { color: var(--accent); }
+.mini tr.ref td { color: var(--muted); }
+.best { font-weight: 600; }
+.second { text-decoration: underline; text-underline-offset: 3px; }
+.note { font-size: 14px; color: var(--muted); margin-top: 10px; }
+.chart-slot { margin-top: 24px; }
+.split { gap: 32px; }
+.mini.wide { margin-top: 20px; }
+
 /* ─── Release / bib ─── */
 .release { width: 100%; border-collapse: collapse; font-size: 17px; }
 .release td { padding: 12px 0; border-bottom: 1px solid var(--border); }
@@ -259,9 +292,14 @@ footer {
   main, .top { padding-left: 16px; padding-right: 16px; }
   .hero { padding-top: 48px; }
   .g2, .g3 { grid-template-columns: 1fr; }
+  .stats { grid-template-columns: repeat(2, 1fr); row-gap: 20px; }
+  .results, .mini { font-size: 13px; }
+  .mini td, .mini th { white-space: normal; padding: 6px 4px; }
+  .mini td:first-child { min-width: 7em; }
   section { margin-top: 72px; }
   .compare .row, .controls { grid-template-columns: 1fr; gap: 4px; }
   .compare .label, .controls .play { text-align: left; justify-self: start; }
   .video-frame.thin { height: auto; aspect-ratio: 336 / 196; }
   .tldr { font-size: 19px; }
 }
+.tldr p + p { margin-top: 16px; }
