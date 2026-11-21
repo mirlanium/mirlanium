@@ -218,6 +218,12 @@ h2 {
 .chart-slot { padding: 120px 16px; }
 .locked::before { content: '◇ '; }
 
+/* ─── Method cards ─── */
+.method { margin-top: 12px; }
+.card { border: 1px solid var(--border); border-radius: 6px; padding: 18px; font-size: 16px; line-height: 1.5; }
+.card-k { font-family: var(--font-mono); font-size: 12px; color: var(--accent); margin-bottom: 8px; }
+.stages { font-family: var(--font-mono); font-size: 12px; color: var(--muted); margin-top: 14px; text-align: center; }
+
 /* ─── Release / bib ─── */
 .release { width: 100%; border-collapse: collapse; font-size: 17px; }
 .release td { padding: 12px 0; border-bottom: 1px solid var(--border); }

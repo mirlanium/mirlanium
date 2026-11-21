@@ -4,8 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="robots" content="noindex, nofollow" />
-  <title>HiDi — Long-Horizon Driving World Models in Foundation Feature Space</title>
-  <meta name="description" content="HiDi: an autoregressive driving world model that predicts the future directly in DINOv2 feature space." />
+  <title>HiDi: Autoregressive Driving World Models in High-Dimensional Semantic Space</title>
+  <meta name="description" content="HiDi generates long-horizon driving video autoregressively in uncompressed DINOv2 features." />
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -23,7 +23,7 @@
     <!-- ─── Title ─────────────────────────────────────────── -->
     <section class="hero">
       <p class="kicker">HiDi</p>
-      <h1>Long-Horizon Driving World Models<br />in Foundation Feature Space</h1>
+      <h1>Autoregressive Driving World Models<br />in High-Dimensional Semantic Space</h1>
       <p class="authors">
         <a href="https://mirlanium.com">Mirlan Karimov</a><sup>1</sup>,
         Boyang Zheng<sup>2</sup>,
@@ -56,9 +56,10 @@
     <!-- ─── TL;DR ─────────────────────────────────────────── -->
     <section class="tldr">
       <p>
-        Driving world models that predict in full, uncompressed foundation-model features have been
-        reported to drift apart over long rollouts. We show this degradation is not intrinsic to the
-        feature space: HiDi predicts directly in DINOv2 space and stays stable over long horizons.
+        HiDi is the first model to generate long-horizon driving video autoregressively in
+        uncompressed foundation features: 768-dim DINOv2 patch tokens, decoded to pixels only for
+        viewing. Its rollouts stay stable, and the reason is not the size of the latent space but
+        how few autoregressive steps the model needs.
       </p>
     </section>
 
@@ -125,7 +126,8 @@
       <h2><span class="num">05</span>High-dim vs. low-dim</h2>
       <p class="lede">
         Same world model, same training, two latent spaces: HiDi on full 768-dim DINOv2 features,
-        LoDi on a learned 16-dim compression of them.
+        LoDi on a learned 16-dim compression of them. Without chunking, both drift; with it, both
+        hold. What limits long horizons is the number of autoregressive steps.
       </p>
       <div class="grid g2">
         <figure><div class="video-frame"><video data-src="" muted loop playsinline preload="none"></video><div class="placeholder">HiDi</div></div><figcaption>HiDi · 768-dim</figcaption></figure>
@@ -136,7 +138,24 @@
     <!-- ─── Method ───────────────────────────────────────── -->
     <section>
       <h2><span class="num">06</span>Method</h2>
-      <div class="placeholder-block locked">method overview · added with the paper release</div>
+      <div class="placeholder-block">diagram · tokenizer → world model → decoder</div>
+      <div class="grid g3 method">
+        <div class="card">
+          <p class="card-k">HiDi Tokenizer</p>
+          <p>Frozen DINOv2-B encoder with multi-layer aggregation, paired with a trained ViT-XL RAE
+          decoder. The world model never sees pixels.</p>
+        </div>
+        <div class="card">
+          <p class="card-k">Chunked prediction</p>
+          <p>Each step commits 20 future frames at once, so a 16 s rollout takes 8 autoregressive
+          steps instead of dozens. Fewer feedback steps, less accumulated error.</p>
+        </div>
+        <div class="card">
+          <p class="card-k">Self-rollout fine-tuning</p>
+          <p>The model is fine-tuned on its own rollouts, directly targeting exposure bias.</p>
+        </div>
+      </div>
+      <p class="stages">pretrain 196×336 · 87.5K steps → high-res 280×518 · 20K → self-rollout · 20K</p>
     </section>
 
     <!-- ─── Scaling ──────────────────────────────────────── -->
@@ -173,7 +192,7 @@
       <div class="bib">
         <button class="copy" type="button">copy</button>
 <pre>@article{karimov2026hidi,
-  title   = {Long-Horizon Driving World Models in Foundation Feature Space},
+  title   = {{HiDi}: Autoregressive Driving World Models in High-Dimensional Semantic Space},
   author  = {Karimov, Mirlan and Zheng, Boyang and ... and Pollefeys, Marc},
   journal = {arXiv preprint arXiv:XXXX.XXXXX},
   year    = {2026}
