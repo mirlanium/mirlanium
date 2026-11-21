@@ -257,6 +257,19 @@ h2 {
 .split { gap: 32px; }
 .mini.wide { margin-top: 20px; }
 
+/* ─── Paper figures (white card so they read in dark mode too) ─── */
+.paper-fig { background: #fff; border-radius: 8px; padding: 12px; border: 1px solid var(--border); }
+.paper-fig img { display: block; width: 100%; height: auto; }
+.paper-fig.photo { padding: 0; overflow: hidden; background: transparent; border: 0; }
+.fig-block { margin-top: 24px; }
+.fig-block.narrow { max-width: 720px; margin: 0 auto 24px; }
+.fig-block figcaption, .teaser figcaption { text-align: left; }
+.labeled-fig { display: grid; grid-template-columns: 110px 1fr; gap: 16px; margin-bottom: 8px; }
+.row-labels { display: grid; grid-template-rows: 0.2fr 1fr 1fr 1fr; font-family: var(--font-mono); font-size: 12px; color: var(--muted); text-align: right; }
+.row-labels span { display: flex; align-items: center; justify-content: flex-end; }
+.row-labels span:nth-child(2) { color: var(--accent); font-weight: 500; }
+.fig-note { margin: 0 0 28px 126px; }
+
 /* ─── Release / bib ─── */
 .release { width: 100%; border-collapse: collapse; font-size: 17px; }
 .release td { padding: 12px 0; border-bottom: 1px solid var(--border); }
@@ -294,6 +307,12 @@ footer {
   .g2, .g3 { grid-template-columns: 1fr; }
   .stats { grid-template-columns: repeat(2, 1fr); row-gap: 20px; }
   .results, .mini { font-size: 13px; }
+  .labeled-fig { grid-template-columns: 1fr; gap: 6px; }
+  .row-labels { display: block; text-align: left; }
+  .row-labels span { display: inline; }
+  .row-labels span:nth-child(n+3)::before { content: ' · '; }
+  .fig-note { margin-left: 0; }
+  .paper-fig { padding: 6px; }
   .mini td, .mini th { white-space: normal; padding: 6px 4px; }
   .mini td:first-child { min-width: 7em; }
   section { margin-top: 72px; }

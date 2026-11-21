@@ -42,14 +42,12 @@
 
     <!-- ─── Teaser ────────────────────────────────────────── -->
     <figure class="teaser">
-      <div class="video-frame" data-clock>
-        <video data-src="" muted loop playsinline preload="none"></video>
-        <div class="placeholder">teaser · one continuous long rollout</div>
-        <span class="clock">t = 00:00</span>
-      </div>
+      <div class="paper-fig"><img src="/figs/fig1-teaser.webp" width="1148" height="464"
+        alt="HiDi rollout: RGB, DINOv2-B features (PCA) and segmentation/depth at +2, +4, +8 and +16 s" /></div>
       <figcaption>
         Given 0.5 s of real video, HiDi predicts the future directly in uncompressed DINOv2-B
-        feature space. Pixels are decoded from the predicted features only for viewing.
+        feature space (middle, PCA for visualization). From the same predicted features, the
+        decoder renders RGB (top) and linear heads read out segmentation and depth (bottom).
       </figcaption>
     </figure>
 
@@ -98,7 +96,13 @@
     <!-- ─── Comparison ───────────────────────────────────── -->
     <section>
       <h2><span class="num">02</span>Same context, different models</h2>
-      <p class="lede">Every model starts from the same frame. Videos play in sync; scrub to compare any moment.</p>
+      <p class="lede">Every model starts from the same frame of the same clip.</p>
+      <figure class="labeled-fig">
+        <div class="row-labels"><span aria-hidden="true"></span><span>HiDi + self-rollout</span><span>Orbis 2</span><span>Cosmos 2.5</span></div>
+        <div class="paper-fig photo"><img src="/figs/fig4-bdd.webp" width="2000" height="728" loading="lazy"
+          alt="BDD rollouts from the same context at 0, 4, 8, 12 and 16 s for HiDi, Orbis 2 and Cosmos 2.5" /></div>
+      </figure>
+      <p class="note fig-note">BDD, 0–16 s. HiDi and Orbis 2 keep sharp, plausible scenes with sustained ego-motion; Cosmos 2.5 stalls after about 8 s.</p>
       <div class="compare" data-sync>
         <div class="row"><span class="label">ground truth</span><div class="video-frame thin"><video data-src="" muted playsinline preload="none"></video><div class="placeholder">ground truth</div></div></div>
         <div class="row highlight"><span class="label">HiDi + self-rollout</span><div class="video-frame thin"><video data-src="" muted playsinline preload="none"></video><div class="placeholder">HiDi + self-rollout</div></div></div>
@@ -141,13 +145,18 @@
         </table>
       </div>
       <p class="note"><sup>*</sup>Orbis generates at 5 Hz. <sup>†</sup>Fine-tuned with additional nuPlan and nuScenes training data. Best in bold, second underlined.</p>
-      <div class="chart-slot placeholder-block">chart · FVD over four consecutive 4 s windows (paper Fig. 3)</div>
+      <figure class="fig-block">
+        <div class="paper-fig"><img src="/figs/fig3-horizon.webp" width="2000" height="616" loading="lazy"
+          alt="FVD over four consecutive 4 s windows on BDD, nuPlan, nuPlan-turns and nuScenes" /></div>
+        <figcaption>FVD (log scale) over four consecutive 4 s windows. A flatter curve means less drift. HiDi + self-rollout is lowest throughout nuPlan and nuPlan-turns, and after the first window on BDD and nuScenes.</figcaption>
+      </figure>
     </section>
 
     <!-- ─── Method ───────────────────────────────────────── -->
     <section>
       <h2><span class="num">04</span>Method</h2>
-      <div class="placeholder-block">diagram · paper Fig. 2 (inference · pretraining · self-rollout fine-tuning)</div>
+      <div class="paper-fig"><img src="/figs/fig2-method.webp" width="1992" height="854" loading="lazy"
+        alt="HiDi overview: frozen DINOv2-B encoder, DiT flow matching over chunks of C frames, RAE decoder; pretraining and self-rollout fine-tuning" /></div>
       <div class="grid g3 method">
         <div class="card">
           <p class="card-k">HiDi Tokenizer</p>
@@ -178,15 +187,10 @@
       </p>
       <div class="grid g2 split">
         <div>
-          <p class="card-k">Chunk size (FVD 16 s, range over four sets)</p>
-          <table class="mini">
-            <tr><th>frames per step</th><th>steps for 16 s</th><th>FVD 16 s</th></tr>
-            <tr><td>1 (RAE-NWM target)</td><td>160</td><td>920–1265</td></tr>
-            <tr><td>5</td><td>32</td><td>304–402</td></tr>
-            <tr><td>10</td><td>16</td><td>180–240</td></tr>
-            <tr class="ours"><td>20</td><td>8</td><td>101–164</td></tr>
-          </table>
-          <p class="note">Holding the C=20 model fixed and only changing the rollout stride shows the step count accounts for over 90% of the gain from C=5 to C=20.</p>
+          <p class="card-k">Chunk size vs. FVD at 16 s</p>
+          <div class="paper-fig"><img src="/figs/fig5-chunks.webp" width="950" height="726" loading="lazy"
+            alt="FVD at 16 s versus chunk size 1, 5, 10, 20, 30 on four evaluation sets" /></div>
+          <p class="note">Chunks of 1, 5, 10 and 20 frames need 160, 32, 16 and 8 steps for 16 s. Holding the C=20 model fixed and only changing the rollout stride shows the step count accounts for over 90% of the gain from C=5 to C=20.</p>
         </div>
         <div>
           <p class="card-k">High-dim vs. low-dim (avg. over four sets)</p>
@@ -227,6 +231,11 @@
     <section>
       <h2><span class="num">07</span>Efficiency</h2>
       <p class="lede">Frames per second for a 16 s rollout on one GH200 at batch size 1, including decoding.</p>
+      <figure class="fig-block narrow">
+        <div class="paper-fig"><img src="/figs/fig1-bubble.webp" width="916" height="480" loading="lazy"
+          alt="Mean FVD at 16 s versus model size; bubble size is inference time relative to HiDi" /></div>
+        <figcaption>Mean FVD at 16 s over the four sets versus model size; bubble area is inference time relative to HiDi.</figcaption>
+      </figure>
       <table class="mini wide">
         <tr><th>model</th><th>params</th><th>train data (h)</th><th>resolution</th><th>FPS</th></tr>
         <tr><td>Vista</td><td>1.65B</td><td>1,735</td><td>576×1024</td><td>0.37</td></tr>

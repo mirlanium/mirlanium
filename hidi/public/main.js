@@ -28,7 +28,9 @@ document.querySelectorAll('.video-frame[data-clock]').forEach((f) => {
 });
 
 // Synced comparison: one play button and one scrubber drive every row.
+// Hidden until at least one row has a video source.
 document.querySelectorAll('[data-sync]').forEach((box) => {
+  if (![...box.querySelectorAll('video')].some((v) => v.dataset.src)) { box.hidden = true; return; }
   const vids = [...box.querySelectorAll('video')];
   const btn = box.querySelector('.play');
   const range = box.querySelector('input[type=range]');
