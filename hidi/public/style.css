@@ -225,38 +225,56 @@ h2 {
 .stages { font-family: var(--font-mono); font-size: 12px; color: var(--muted); margin-top: 14px; text-align: center; }
 
 /* ─── Background video wall ───
-   Grid of looping rollouts behind the whole page. The grid keeps each tile's
-   336:196 aspect and is scaled to cover the viewport (edges may crop).
-   A veil in the page colour sits on top; main.js fades it in as you scroll. */
+   Looping rollouts behind the top of the page, from the very top down to just
+   below the affiliations (main.js sets --wall-h). The grid keeps each tile's
+   336:196 aspect and is scaled to cover the band (edges may crop). */
 .wall {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: var(--wall-h, 70vh);
+  overflow: hidden;
+  z-index: -1;
+  pointer-events: none;
+}
+.wall::before { /* veil in the page colour so the title stays readable */
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: var(--bg);
+  opacity: var(--veil, 0.68);
+}
+.wall::after { /* soft fade into the page at the bottom edge */
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 72px;
+  z-index: 2;
+  background: linear-gradient(to bottom, transparent, var(--bg));
+}
+.wall-grid {
   --cols: 6;
   --rows: 4;
   --tile-ar: 1.7143; /* 336 / 196 */
-  position: fixed;
+  position: absolute;
   top: 50%;
   left: 50%;
-  z-index: -2;
   transform: translate(-50%, -50%);
-  width: max(100vw, calc(100vh * var(--cols) * var(--tile-ar) / var(--rows)));
+  width: max(100%, calc(var(--wall-h, 70vh) * var(--cols) * var(--tile-ar) / var(--rows)));
   display: grid;
   grid-template-columns: repeat(var(--cols), 1fr);
   gap: 2px;
-  pointer-events: none;
 }
-.wall video {
+.wall-grid video {
   display: block;
   width: 100%;
   aspect-ratio: 336 / 196;
   object-fit: cover;
   background: var(--frame);
-}
-.wall-veil {
-  position: fixed;
-  inset: 0;
-  z-index: -1;
-  background: var(--bg);
-  opacity: var(--veil, 0.6);
-  pointer-events: none;
 }
 
 /* ─── Stats row ─── */

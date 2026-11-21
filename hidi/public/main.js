@@ -1,20 +1,35 @@
 // ─── Background video wall ───────────────────────────────────────────
 // Put clips at /media/wall/01.mp4 … 24.mp4. Missing files just show an empty tile.
+// The wall covers the top of the page down to just below the affiliations.
 const WALL = {
   desktop: { cols: 6, rows: 4 },   // 24 videos
   mobile: { cols: 2, rows: 4 },    // first 8 videos on phones
   src: (i) => `/media/wall/${String(i).padStart(2, '0')}.mp4`,
-  veilTop: 0.68,    // how much the page colour covers the wall at the top (0 = none, 1 = hidden)
-  veilScrolled: 0.9 // ... once you scroll past the hero
+  veil: 0.68,        // page colour over the videos (0 = none, 1 = hidden)
+  below: '.affil',   // the wall ends this many px under this element:
+  gap: 28,
 };
 (() => {
   const wall = document.querySelector('.wall');
-  const veil = document.querySelector('.wall-veil');
-  if (!wall) return;
+  const grid = wall?.querySelector('.wall-grid');
+  if (!grid) return;
   const { cols, rows } = matchMedia('(max-width: 720px)').matches ? WALL.mobile : WALL.desktop;
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  wall.style.setProperty('--cols', cols);
-  wall.style.setProperty('--rows', rows);
+  grid.style.setProperty('--cols', cols);
+  grid.style.setProperty('--rows', rows);
+  wall.style.setProperty('--veil', WALL.veil);
+
+  const size = () => {
+    const anchor = document.querySelector(WALL.below);
+    if (!anchor) return;
+    const h = anchor.getBoundingClientRect().bottom + window.scrollY + WALL.gap;
+    wall.style.setProperty('--wall-h', `${Math.round(h)}px`);
+    grid.style.setProperty('--wall-h', `${Math.round(h)}px`);
+  };
+  size();
+  addEventListener('resize', size);
+  document.fonts?.ready.then(size);
+
   const vids = [];
   for (let i = 1; i <= cols * rows; i++) {
     const v = document.createElement('video');
@@ -27,23 +42,14 @@ const WALL = {
       if (!still && v.duration) v.currentTime = Math.random() * v.duration;
       if (!still) v.play().catch(() => {});
     }, { once: true });
-    wall.appendChild(v);
+    grid.appendChild(v);
     vids.push(v);
   }
-  document.addEventListener('visibilitychange', () => {
-    if (still) return;
-    vids.forEach((v) => (document.hidden ? v.pause() : v.play().catch(() => {})));
-  });
-  if (veil) {
-    let ticking = false;
-    const update = () => {
-      const t = Math.min(1, window.scrollY / (window.innerHeight * 0.6));
-      veil.style.setProperty('--veil', (WALL.veilTop + (WALL.veilScrolled - WALL.veilTop) * t).toFixed(3));
-      ticking = false;
-    };
-    update();
-    addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
-  }
+  // pause when the tab is hidden or the wall is scrolled out of view
+  let onScreen = true;
+  const sync = () => vids.forEach((v) => (!still && onScreen && !document.hidden ? v.play().catch(() => {}) : v.pause()));
+  new IntersectionObserver(([e]) => { onScreen = e.isIntersecting; sync(); }).observe(wall);
+  document.addEventListener('visibilitychange', sync);
 })();
 
 // HiDi project page: lazy video loading, rollout clocks, synced comparison, tabs, bibtex copy.
