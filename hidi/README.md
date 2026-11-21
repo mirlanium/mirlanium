@@ -36,6 +36,24 @@ Dataset tabs read `window.HIDI_GALLERY = { bdd: [...], nuplan: [...], turns: [..
 Encode H.264, muted, ~2–6 Mbit/s:
 `ffmpeg -i in.mp4 -c:v libx264 -crf 23 -preset slow -pix_fmt yuv420p -an -movflags +faststart out.mp4`
 
+## Background video wall
+
+24 looping clips fill the page background (6 × 4 on desktop, first 8 as 2 × 4 on phones).
+Drop them in `public/media/wall/` named `01.mp4` … `24.mp4`. Keep them small, they all play at once:
+
+```bash
+mkdir -p public/media/wall
+i=1; for f in /path/to/rollouts/*.mp4; do
+  n=$(printf %02d $i)
+  ffmpeg -y -i "$f" -t 8 -vf "scale=336:196,fps=10" -c:v libx264 -crf 30 -preset slow \
+    -pix_fmt yuv420p -an -movflags +faststart public/media/wall/$n.mp4
+  i=$((i+1)); [ $i -gt 24 ] && break
+done
+```
+
+~8 s, 336×196, no audio → roughly 200–400 KB each. Grid size and veil strength are at the
+top of `public/main.js` (`WALL`).
+
 ## Going public (after the preprint)
 
 - Delete the Access application (or set its policy to Everyone).

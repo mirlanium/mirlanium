@@ -1,3 +1,51 @@
+// ─── Background video wall ───────────────────────────────────────────
+// Put clips at /media/wall/01.mp4 … 24.mp4. Missing files just show an empty tile.
+const WALL = {
+  desktop: { cols: 6, rows: 4 },   // 24 videos
+  mobile: { cols: 2, rows: 4 },    // first 8 videos on phones
+  src: (i) => `/media/wall/${String(i).padStart(2, '0')}.mp4`,
+  veilTop: 0.68,    // how much the page colour covers the wall at the top (0 = none, 1 = hidden)
+  veilScrolled: 0.9 // ... once you scroll past the hero
+};
+(() => {
+  const wall = document.querySelector('.wall');
+  const veil = document.querySelector('.wall-veil');
+  if (!wall) return;
+  const { cols, rows } = matchMedia('(max-width: 720px)').matches ? WALL.mobile : WALL.desktop;
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  wall.style.setProperty('--cols', cols);
+  wall.style.setProperty('--rows', rows);
+  const vids = [];
+  for (let i = 1; i <= cols * rows; i++) {
+    const v = document.createElement('video');
+    v.muted = true; v.loop = true; v.playsInline = true;
+    v.setAttribute('muted', ''); v.setAttribute('playsinline', '');
+    v.preload = still ? 'metadata' : 'auto';
+    v.src = WALL.src(i) + (still ? '#t=0.5' : '');
+    // start each loop at a random point so the wall never pulses in sync
+    v.addEventListener('loadedmetadata', () => {
+      if (!still && v.duration) v.currentTime = Math.random() * v.duration;
+      if (!still) v.play().catch(() => {});
+    }, { once: true });
+    wall.appendChild(v);
+    vids.push(v);
+  }
+  document.addEventListener('visibilitychange', () => {
+    if (still) return;
+    vids.forEach((v) => (document.hidden ? v.pause() : v.play().catch(() => {})));
+  });
+  if (veil) {
+    let ticking = false;
+    const update = () => {
+      const t = Math.min(1, window.scrollY / (window.innerHeight * 0.6));
+      veil.style.setProperty('--veil', (WALL.veilTop + (WALL.veilScrolled - WALL.veilTop) * t).toFixed(3));
+      ticking = false;
+    };
+    update();
+    addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
+  }
+})();
+
 // HiDi project page: lazy video loading, rollout clocks, synced comparison, tabs, bibtex copy.
 
 // Lazy-load: <video data-src="/media/x.mp4"> starts loading when scrolled into view.
