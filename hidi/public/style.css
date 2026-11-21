@@ -16,12 +16,12 @@
 @media (prefers-color-scheme: dark) {
   :root {
     --fg: #e0e0dc;
-    --bg: #0a0a0a;
+    --bg: #1c1c1a;
     --muted: rgba(224, 224, 220, 0.5);
-    --faint: rgba(224, 224, 220, 0.05);
+    --faint: rgba(224, 224, 220, 0.06);
     --border: rgba(224, 224, 220, 0.12);
     --accent: #8fc2b0;
-    --frame: #161615;
+    --frame: #272725;
   }
 }
 
