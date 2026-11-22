@@ -54,6 +54,40 @@ done
 ~8 s, 336×196, no audio → roughly 200–400 KB each. Grid size and veil strength are at the
 top of `public/main.js` (`WALL`).
 
+## Condition explorer (section 02)
+
+HiDi on the left, a chosen baseline on the right, split by a draggable line.
+
+```
+public/media/explore/
+  manifest.json                 which clips exist per condition
+  rain/001/hidi.mp4
+  rain/001/orbis2.mp4  orbis.mp4  cosmos25.mp4  cosmos3nano.mp4  epona.mp4  vista.mp4
+  rain/002/...
+  snow/...  fog/  night/  clear_day/  wet_road/  twilight/  snow_roadside/
+```
+
+`manifest.json` lists the clip folders per condition (only listed clips are shown):
+
+```json
+{ "rain": ["001", "002"], "snow": ["004", "017"], "fog": [], "night": ["003"] }
+```
+
+All seven videos of one clip must have the same size, frame rate and length, or the split
+won't line up. Re-encode every model's output to a common format (Orbis' 5 Hz output gets
+duplicated frames to 10 fps; larger outputs are scaled and centre-cropped):
+
+```bash
+ffmpeg -y -i in.mp4 -t 16 \
+  -vf "scale=518:280:force_original_aspect_ratio=increase,crop=518:280,fps=10" \
+  -c:v libx264 -crf 26 -preset slow -g 10 -pix_fmt yuv420p -an -movflags +faststart out.mp4
+```
+
+`-g 10` puts a keyframe every second so seeking and switching baselines stay instant.
+Each file comes out around 0.5–1 MB. Curate rather than upload everything: ~10 clips per
+condition is 8 × 10 × 7 = 560 files (~0.5 GB). Labels and file keys are at the top of
+`public/explore.js`.
+
 ## Going public (after the preprint)
 
 - Delete the Access application (or set its policy to Everyone).

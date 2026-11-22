@@ -97,28 +97,44 @@
 
     <!-- ─── Comparison ───────────────────────────────────── -->
     <section>
-      <h2><span class="num">02</span>Same context, different models</h2>
-      <p class="lede">Every model starts from the same frame of the same clip.</p>
+      <h2><span class="num">02</span>HiDi vs. baselines, in any weather</h2>
+      <p class="lede">
+        Pick a condition and a baseline, then drag the line to compare. Both models start from the
+        same frame of the same clip and generate 16 s.
+      </p>
+      <div class="explorer" data-explorer>
+        <div class="ex-vs" role="group" aria-label="Compare HiDi against"><span class="ex-k">HiDi vs</span></div>
+        <div class="ex-body">
+          <div class="ex-scenarios" role="group" aria-label="Driving condition"></div>
+          <div class="ex-stage">
+            <div class="ex-frame">
+              <video class="ex-base" muted playsinline preload="auto"></video>
+              <div class="ex-top"><video class="ex-hidi" muted playsinline preload="auto"></video></div>
+              <div class="ex-divider" role="slider" tabindex="0" aria-label="Comparison divider, HiDi on the left"
+                aria-valuemin="0" aria-valuemax="100" aria-valuenow="50"><span class="ex-handle"></span></div>
+              <span class="ex-label left">HiDi</span>
+              <span class="ex-label right">Orbis 2</span>
+              <span class="clock">t = 0.0 s</span>
+              <div class="ex-msg" hidden></div>
+            </div>
+            <div class="ex-controls">
+              <button class="ex-play" type="button">pause</button>
+              <input class="ex-seek" type="range" min="0" max="1000" value="0" aria-label="Seek both videos" />
+              <span class="ex-time">0.0 / 16 s</span>
+              <button class="ex-next" type="button">&#8635; another clip</button>
+            </div>
+            <p class="ex-clip note"></p>
+          </div>
+        </div>
+      </div>
+
+      <p class="card-k fig-title">From the paper</p>
       <figure class="labeled-fig">
         <div class="row-labels"><span aria-hidden="true"></span><span>HiDi + self-rollout</span><span>Orbis 2</span><span>Cosmos 2.5</span></div>
         <div class="paper-fig photo"><img src="/figs/fig4-bdd.webp" width="2000" height="728" loading="lazy"
           alt="BDD rollouts from the same context at 0, 4, 8, 12 and 16 s for HiDi, Orbis 2 and Cosmos 2.5" /></div>
       </figure>
       <p class="note fig-note">BDD, 0–16 s. HiDi and Orbis 2 keep sharp, plausible scenes with sustained ego-motion; Cosmos 2.5 stalls after about 8 s.</p>
-      <div class="compare" data-sync>
-        <div class="row"><span class="label">ground truth</span><div class="video-frame thin"><video data-src="" muted playsinline preload="none"></video><div class="placeholder">ground truth</div></div></div>
-        <div class="row highlight"><span class="label">HiDi + self-rollout</span><div class="video-frame thin"><video data-src="" muted playsinline preload="none"></video><div class="placeholder">HiDi + self-rollout</div></div></div>
-        <div class="row"><span class="label">Orbis 2</span><div class="video-frame thin"><video data-src="" muted playsinline preload="none"></video><div class="placeholder">Orbis 2</div></div></div>
-        <div class="row"><span class="label">Cosmos 2.5</span><div class="video-frame thin"><video data-src="" muted playsinline preload="none"></video><div class="placeholder">Cosmos Predict 2.5</div></div></div>
-        <div class="row"><span class="label">Orbis</span><div class="video-frame thin"><video data-src="" muted playsinline preload="none"></video><div class="placeholder">Orbis</div></div></div>
-        <div class="row"><span class="label">Epona</span><div class="video-frame thin"><video data-src="" muted playsinline preload="none"></video><div class="placeholder">Epona</div></div></div>
-        <div class="row"><span class="label">Vista</span><div class="video-frame thin"><video data-src="" muted playsinline preload="none"></video><div class="placeholder">Vista</div></div></div>
-        <div class="controls">
-          <button class="play" type="button">play</button>
-          <input type="range" min="0" max="1000" value="0" aria-label="scrub all videos" />
-          <span class="time">0.0 s</span>
-        </div>
-      </div>
     </section>
 
     <!-- ─── Results ──────────────────────────────────────── -->
@@ -296,5 +312,6 @@
   </footer>
 
   <script src="/main.js" defer></script>
+  <script src="/explore.js" defer></script>
 </body>
 </html>
