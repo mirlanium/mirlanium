@@ -28,11 +28,17 @@ npx wrangler deploy     # creates the Worker + hidi.mirlanium.com DNS record
 cd hidi && npx wrangler dev   # http://localhost:8787
 ```
 
-## Adding videos
+## Where every video goes
 
-Put an MP4 in `public/media/` (or R2 later for big files; Workers assets cap at 25 MiB
-per file) and set `data-src="/media/<file>.mp4"` on the matching `<video>`.
-Dataset tabs read `window.HIDI_GALLERY = { bdd: [...], nuplan: [...], turns: [...], nuscenes: [...] }`.
+| Section | Files | Notes |
+|---|---|---|
+| Header wall | `public/media/wall/01.mp4` … `24.mp4` | no `01.mp4` → no wall |
+| 01 Long-horizon rollouts | reuses `media/explore/<condition>/<clip>/hidi.mp4` | first 4 clips per condition; hidden until the manifest lists clips |
+| 02 Explorer | `public/media/explore/...` + `manifest.json` | see below |
+| 06 DINO space | `public/media/dino/rgb.mp4`, `pca.mp4`, `segdepth.mp4` | same clip, same length; missing ones hide |
+| 08 Limitations | `public/media/failures/01.mp4` … `03.mp4` | write the captions in `index.html` |
+
+Any slot whose file is missing is hidden rather than shown as a grey box.
 Encode H.264, muted, ~2–6 Mbit/s:
 `ffmpeg -i in.mp4 -c:v libx264 -crf 23 -preset slow -pix_fmt yuv420p -an -movflags +faststart out.mp4`
 
@@ -88,9 +94,30 @@ Each file comes out around 0.5–1 MB. Curate rather than upload everything: ~10
 condition is 8 × 10 × 7 = 560 files (~0.5 GB). Labels and file keys are at the top of
 `public/explore.js`.
 
-## Going public (after the preprint)
+## Media in R2 (optional, recommended once there are many clips)
 
-- Delete the Access application (or set its policy to Everyone).
-- Remove the draft banner in `index.html`, the `robots` meta tag, and `public/_headers`.
-- Add the HiDi entry on mirlanium.com/research.
-- Never mention CVPR / "under review" on the page until acceptance.
+`src/worker.js` serves `/media/*` from an R2 bucket when one is bound, with seeking support,
+and falls back to `public/media` otherwise. Same URLs either way, still behind Access.
+
+1. `npx wrangler r2 bucket create hidi-media` (enable R2 in the dashboard first if asked)
+2. Uncomment the `r2_buckets` block in `wrangler.jsonc`, then `npx wrangler deploy`
+3. Upload. Object keys are the URL paths without the leading slash (`media/explore/...`).
+   One file: `npx wrangler r2 object put hidi-media/media/wall/01.mp4 --file public/media/wall/01.mp4 --remote`
+   Many files: create an R2 API token (dashboard → R2 → Manage API tokens), `rclone config`
+   a remote `r2` of type S3 / Cloudflare with that key, then
+   `rclone copy public/media r2:hidi-media/media --progress` (only sends new files)
+4. Add `media/` to `public/.assetsignore` so deploys stop uploading the videos.
+
+## Launch checklist
+
+- [ ] Fill `LINKS` at the top of the links block in `public/main.js` (arXiv, GitHub, Hugging Face)
+- [ ] arXiv id in the BibTeX (`public/index.html`), acknowledgments line in the footer
+- [ ] Failure captions in section 08 (the `[what goes wrong]` placeholders)
+- [ ] Remove the draft banner and the `robots` meta tag in `index.html`, delete `public/_headers`,
+      and drop the `x-robots-tag` line in `src/worker.js`
+- [ ] Zero Trust → Access → Applications: delete the hidi application (page goes public instantly)
+- [ ] Preprint: `\projecturl` in `preprint.tex` should be `https://hidi.mirlanium.com`
+- [ ] mirlanium.com: add HiDi to `src/pages/research.astro`, merge/push `main`
+- [ ] Check a shared link renders the preview card (`figs/og.jpg`)
+- [ ] Never mention CVPR / "under review" on the page until acceptance
+

@@ -1,13 +1,22 @@
 {
-  // HiDi project page: assets-only Worker served at hidi.mirlanium.com.
-  // Keep it private with Cloudflare Access (see README) until launch.
+  // HiDi project page, served at hidi.mirlanium.com.
+  // Static files in ./public; a tiny Worker (src/worker.js) handles /media/* so videos can
+  // live in R2 instead. Kept private with Cloudflare Access (see README) until launch.
   "$schema": "../node_modules/wrangler/config-schema.json",
   "name": "hidi",
+  "main": "src/worker.js",
   "compatibility_date": "2026-05-21",
   "assets": {
     "directory": "./public",
-    "not_found_handling": "404-page"
+    "binding": "ASSETS",
+    "not_found_handling": "404-page",
+    "run_worker_first": ["/media/*"]
   },
+  // Media in R2 (optional). Create the bucket first:  npx wrangler r2 bucket create hidi-media
+  // then uncomment this block and deploy. Until then /media/* is served from ./public/media.
+  // "r2_buckets": [
+  //   { "binding": "MEDIA", "bucket_name": "hidi-media" }
+  // ],
   // Off so the page is reachable ONLY via hidi.mirlanium.com (which Access protects).
   "workers_dev": false,
   "preview_urls": false,

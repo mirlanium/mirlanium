@@ -1,5 +1,5 @@
 // ─── Background video wall ───────────────────────────────────────────
-// Put clips at /media/wall/01.mp4 … 24.mp4. Missing files just show an empty tile.
+// Put clips at /media/wall/01.mp4 … 24.mp4. Missing tiles stay blank; no 01.mp4 → no wall.
 // The wall covers the top of the page down to just below the affiliations.
 const WALL = {
   desktop: { cols: 6, rows: 4 },   // 24 videos
@@ -30,6 +30,8 @@ const WALL = {
   addEventListener('resize', size);
   document.fonts?.ready.then(size);
 
+  // no clips uploaded yet → no wall at all (instead of a grid of empty tiles)
+  fetch(WALL.src(1), { method: 'HEAD' }).then((r) => { if (!r.ok) wall.hidden = true; }).catch(() => {});
   const vids = [];
   for (let i = 1; i <= cols * rows; i++) {
     const v = document.createElement('video');
@@ -42,6 +44,7 @@ const WALL = {
       if (!still && v.duration) v.currentTime = Math.random() * v.duration;
       if (!still) v.play().catch(() => {});
     }, { once: true });
+    v.addEventListener('error', () => (v.style.visibility = 'hidden'));
     grid.appendChild(v);
     vids.push(v);
   }
@@ -52,9 +55,39 @@ const WALL = {
   document.addEventListener('visibilitychange', sync);
 })();
 
-// HiDi project page: lazy video loading, rollout clocks, synced comparison, tabs, bibtex copy.
+// HiDi project page: links, lazy video loading, rollout clocks, bibtex copy.
 
-// Lazy-load: <video data-src="/media/x.mp4"> starts loading when scrolled into view.
+// ─── Links: fill these in at release and every "soon" turns into a link ───
+const LINKS = {
+  paper: '',   // e.g. 'https://arxiv.org/abs/XXXX.XXXXX'
+  code: '',    // e.g. 'https://github.com/<you>/hidi'
+  models: '',  // e.g. 'https://huggingface.co/<you>/HiDi'
+};
+const LINK_LABEL = { paper: 'arXiv ↗', code: 'GitHub ↗', models: 'Hugging Face ↗' };
+document.querySelectorAll('[data-link]').forEach((el) => {
+  const href = LINKS[el.dataset.link];
+  if (!href) return;
+  if (el.tagName === 'A') {
+    el.href = href; el.classList.remove('disabled'); el.removeAttribute('aria-disabled');
+  } else {
+    el.innerHTML = '';
+    const a = document.createElement('a');
+    a.href = href; a.textContent = LINK_LABEL[el.dataset.link];
+    el.appendChild(a);
+  }
+});
+
+// ─── Fixed-path videos: hide the ones whose file is not uploaded yet ───
+// A grid marked data-media-grid disappears entirely when none of its videos exist.
+const probe = (url) => fetch(url, { method: 'HEAD' }).then((r) => r.ok).catch(() => false);
+document.querySelectorAll('[data-media-grid]').forEach(async (grid) => {
+  const vids = [...grid.querySelectorAll('video[data-src]')];
+  const ok = await Promise.all(vids.map((v) => probe(v.dataset.src)));
+  vids.forEach((v, i) => { if (!ok[i]) (v.closest('figure') || v.closest('.video-frame')).hidden = true; });
+  if (!ok.some(Boolean)) grid.hidden = true;
+});
+
+// ─── Lazy-load: <video data-src="..."> starts loading when scrolled into view ───
 const io = new IntersectionObserver((entries) => {
   for (const e of entries) {
     const v = e.target;
@@ -71,73 +104,7 @@ const io = new IntersectionObserver((entries) => {
 }, { rootMargin: '200px' });
 document.querySelectorAll('video[data-src]').forEach((v) => io.observe(v));
 
-// Running clock overlay for rollouts.
-const fmt = (s) => {
-  const m = Math.floor(s / 60), r = Math.floor(s % 60);
-  return `t = ${String(m).padStart(2, '0')}:${String(r).padStart(2, '0')}`;
-};
-document.querySelectorAll('.video-frame[data-clock]').forEach((f) => {
-  const v = f.querySelector('video'), c = f.querySelector('.clock');
-  if (v && c) v.addEventListener('timeupdate', () => (c.textContent = fmt(v.currentTime)));
-});
-
-// Synced comparison: one play button and one scrubber drive every row.
-// Hidden until at least one row has a video source.
-document.querySelectorAll('[data-sync]').forEach((box) => {
-  if (![...box.querySelectorAll('video')].some((v) => v.dataset.src)) { box.hidden = true; return; }
-  const vids = [...box.querySelectorAll('video')];
-  const btn = box.querySelector('.play');
-  const range = box.querySelector('input[type=range]');
-  const time = box.querySelector('.time');
-  const lead = () => vids.find((v) => v.src) || null;
-  const ensureLoaded = () => vids.forEach((v) => {
-    if (v.dataset.src && !v.src) { v.src = v.dataset.src; v.closest('.video-frame')?.classList.add('has-video'); }
-  });
-
-  btn.addEventListener('click', () => {
-    ensureLoaded();
-    const l = lead();
-    if (!l) return;
-    if (l.paused) { vids.forEach((v) => v.src && v.play().catch(() => {})); btn.textContent = 'pause'; }
-    else { vids.forEach((v) => v.pause()); btn.textContent = 'play'; }
-  });
-
-  range.addEventListener('input', () => {
-    ensureLoaded();
-    const l = lead();
-    if (!l || !l.duration) return;
-    const t = (range.value / 1000) * l.duration;
-    vids.forEach((v) => { if (v.src) v.currentTime = t; });
-    time.textContent = `${t.toFixed(1)} s`;
-  });
-
-  vids.forEach((v) => v.addEventListener('timeupdate', () => {
-    if (v !== lead() || !v.duration) return;
-    range.value = (v.currentTime / v.duration) * 1000;
-    time.textContent = `${v.currentTime.toFixed(1)} s`;
-    // keep followers within 0.1 s of the leader
-    vids.forEach((o) => { if (o !== v && o.src && Math.abs(o.currentTime - v.currentTime) > 0.1) o.currentTime = v.currentTime; });
-  }));
-});
-
-// Dataset tabs (swap data-src per dataset once videos exist; see README).
-document.querySelectorAll('[data-tabs]').forEach((tabs) => {
-  tabs.addEventListener('click', (e) => {
-    const b = e.target.closest('button[data-tab]');
-    if (!b) return;
-    tabs.querySelectorAll('button').forEach((x) => x.setAttribute('aria-selected', String(x === b)));
-    const panel = document.querySelector(`[data-panel="${tabs.dataset.tabs}"]`);
-    const set = (window.HIDI_GALLERY || {})[b.dataset.tab] || [];
-    panel?.querySelectorAll('video').forEach((v, i) => {
-      if (!set[i]) return;
-      v.dataset.src = set[i]; v.src = set[i];
-      v.closest('.video-frame')?.classList.add('has-video');
-      v.play().catch(() => {});
-    });
-  });
-});
-
-// Copy BibTeX.
+// ─── Copy BibTeX ───
 document.querySelectorAll('.bib .copy').forEach((b) => b.addEventListener('click', async () => {
   try {
     await navigator.clipboard.writeText(b.parentElement.querySelector('pre').textContent);

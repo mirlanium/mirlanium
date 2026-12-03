@@ -28,6 +28,12 @@ const EXPLORE = {
   ],
 };
 
+// manifest is fetched once and shared by the explorer and the gallery
+let manifestPromise = null;
+const getManifest = () => (manifestPromise ||= fetch(`${EXPLORE.root}/manifest.json`, { cache: 'no-cache' })
+  .then((r) => (r.ok ? r.json() : {}))
+  .catch(() => ({})));
+
 (() => {
   const root = document.querySelector('[data-explorer]');
   if (!root) return;
@@ -179,11 +185,63 @@ const EXPLORE = {
     if (e.isIntersecting) {
       if (!started) {
         started = true;
-        fetch(`${EXPLORE.root}/manifest.json`, { cache: 'no-cache' })
-          .then((r) => (r.ok ? r.json() : {}))
-          .catch(() => ({}))
-          .then((m) => { manifest = m; loadClip(); });
+        getManifest().then((m) => { manifest = m; loadClip(); });
       } else play();
     } else { vHidi.pause(); vBase.pause(); }
   }, { rootMargin: '100px' }).observe(root);
+})();
+
+// ─── Section 01 gallery: four HiDi rollouts per condition, same files as the explorer ───
+(() => {
+  const sec = document.querySelector('[data-gallery]');
+  if (!sec) return;
+  const tabs = sec.querySelector('.tabs');
+  const grid = sec.querySelector('.gallery-grid');
+  const PER_TAB = 4;
+  const fmt = (t) => `t = ${t.toFixed(1)} s`;
+
+  getManifest().then((m) => {
+    const conds = EXPLORE.scenarios.filter((s) => (m[s.key] || []).length);
+    if (!conds.length) return;           // nothing uploaded yet: section stays hidden
+    sec.hidden = false;
+
+    const tiles = [];
+    for (let i = 0; i < PER_TAB; i++) {
+      const f = document.createElement('div');
+      f.className = 'video-frame has-video';
+      f.innerHTML = '<video muted loop playsinline preload="none"></video><span class="clock">t = 0.0 s</span>';
+      const v = f.querySelector('video'), c = f.querySelector('.clock');
+      v.addEventListener('timeupdate', () => (c.textContent = fmt(v.currentTime)));
+      v.addEventListener('error', () => (f.hidden = true));
+      grid.appendChild(f);
+      tiles.push(v);
+    }
+    let visible = false;
+    const show = (key) => {
+      tabs.querySelectorAll('button').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.tab === key)));
+      const clips = m[key].slice(0, PER_TAB);
+      tiles.forEach((v, i) => {
+        const f = v.parentElement;
+        if (!clips[i]) { f.hidden = true; v.removeAttribute('src'); return; }
+        f.hidden = false;
+        v.preload = 'auto';
+        v.src = `${EXPLORE.root}/${key}/${clips[i]}/${EXPLORE.hidi.key}.mp4`;
+        if (visible) v.play().catch(() => {});
+      });
+    };
+    conds.forEach((c, i) => {
+      const b = document.createElement('button');
+      b.type = 'button'; b.setAttribute('role', 'tab'); b.dataset.tab = c.key; b.textContent = c.label;
+      b.setAttribute('aria-selected', String(i === 0));
+      tabs.appendChild(b);
+    });
+    tabs.addEventListener('click', (e) => { const b = e.target.closest('button[data-tab]'); if (b) show(b.dataset.tab); });
+
+    let started = false;
+    new IntersectionObserver(([e]) => {
+      visible = e.isIntersecting;
+      if (visible && !started) { started = true; show(conds[0].key); }
+      tiles.forEach((v) => (visible && v.src ? v.play().catch(() => {}) : v.pause()));
+    }, { rootMargin: '200px' }).observe(sec);
+  });
 })();
