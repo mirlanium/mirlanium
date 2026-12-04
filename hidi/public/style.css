@@ -437,6 +437,18 @@ footer {
   flex-wrap: wrap;
 }
 
+/* ─── Acknowledgments (footer) ─── */
+.ack {
+  flex-basis: 100%;
+  font-family: var(--font-body);
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--muted);
+  max-width: 760px;
+  margin-bottom: 8px;
+}
+.ack-k { display: block; font-family: var(--font-mono); font-size: 11px; color: var(--accent); margin-bottom: 4px; }
+
 /* ─── Mobile ─── */
 @media (max-width: 720px) {
   body { font-size: 17px; }
