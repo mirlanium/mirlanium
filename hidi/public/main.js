@@ -59,7 +59,7 @@ const WALL = {
 
 // ─── Links: fill these in at release and every "soon" turns into a link ───
 const LINKS = {
-  paper: '',   // e.g. 'https://arxiv.org/abs/XXXX.XXXXX'
+  paper: 'https://arxiv.org/abs/2612.04834',
   code: '',    // e.g. 'https://github.com/<you>/hidi'
   models: '',  // e.g. 'https://huggingface.co/<you>/HiDi'
 };

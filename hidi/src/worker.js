@@ -49,7 +49,6 @@ function baseHeaders(obj, key) {
   h.set('accept-ranges', 'bytes');
   // manifest changes often; video files are immutable once uploaded
   h.set('cache-control', key.endsWith('.json') ? 'no-cache' : 'public, max-age=604800');
-  h.set('x-robots-tag', 'noindex, nofollow');               // remove at launch, with public/_headers
   return h;
 }
 
