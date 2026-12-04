@@ -1,21 +1,21 @@
 # clips shown in the explorer: <file> <condition> <how picked>
-# 4 per condition; curated = from supplementary_videos/common_videos.txt, random = seed 0 from all clips with all 7 models
+# 4 per condition; curated = from supplementary_videos/common_videos.txt, random = seed 0 from all clips with all 7 models; reviewed = swapped in after checking a frame (label mismatch)
 genad_video_164_0036.mp4 rain curated
 genad_video_713_0074.mp4 rain curated
 genad_video_977_0023.mp4 rain curated
 genad_video_980_0006.mp4 rain curated
 genad_video_65_0029.mp4 snow curated
 genad_video_65_0039.mp4 snow curated
-genad_video_470_0038.mp4 snow random
+genad_video_65_0044.mp4 snow reviewed
 genad_video_470_0041.mp4 snow random
 genad_video_1005_0034.mp4 fog curated
 genad_video_1078_0220.mp4 fog random
 genad_video_1339_0004.mp4 fog random
 genad_video_1824_0049.mp4 fog random
 genad_video_1801_0215.mp4 night random
-genad_video_1792_1514.mp4 night random
-genad_video_1783_0138.mp4 night random
-genad_video_1792_2295.mp4 night random
+genad_video_1227_0071.mp4 night reviewed
+genad_video_1803_0246.mp4 night reviewed
+genad_video_1227_0083.mp4 night reviewed
 genad_video_105_0089.mp4 clear_day curated
 genad_video_107_0004.mp4 clear_day curated
 genad_video_1211_0060.mp4 clear_day curated
