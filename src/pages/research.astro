@@ -26,6 +26,12 @@ const publications = [
     year: '2026',
     arxiv: 'https://arxiv.org/abs/2612.04834',
     page: 'https://hidi.mirlanium.com',
+    code: 'coming soon',
+    fig: {
+      src: '/hidi-teaser.webp',
+      alt: 'HiDi rollout: decoded RGB, DINOv2 features and segmentation/depth at 2, 4, 8 and 16 seconds',
+      caption: 'HiDi predicts the future directly in uncompressed DINOv2-B feature space (middle, PCA for visualization). From the same predicted features, a decoder renders RGB (top) and linear heads read out segmentation and depth (bottom).',
+    },
   },
   {
     title: 'Localized Semantic Alignment for Temporally Consistent Driving Video Generation',
@@ -33,6 +39,11 @@ const publications = [
     year: '2026',
     arxiv: 'https://arxiv.org/abs/2602.05966',
     code: 'coming soon',
+    fig: {
+      src: '/lsa-fig2.png',
+      alt: 'Overview of the LSA framework for improving temporal consistency in video generation',
+      caption: 'Overview of LSA: a semantic feature consistency loss aligns DINOv2 representations of generated and ground-truth frames within dynamic-object regions during training, while inference remains unchanged.',
+    },
   },
 ];
 ---
@@ -70,15 +81,16 @@ const publications = [
         {p.venue}, {p.year} ·
         <a href={p.arxiv}> [arXiv]</a>
         {p.page && <a href={p.page}> [project page]</a>}
-        {p.code && (p.code.startsWith('http') ? <a href={p.code}> [code]</a> : <span> [code {p.code}]</span>)}
+        {p.code && (p.code.startsWith('http') ? <a href={p.code}> [code]</a> : <span style="opacity: 0.7;"> [code {p.code}]</span>)}
       </span>
+      {p.fig && (
+        <div class="pub-figure">
+          {p.page ? <a href={p.page}><img src={p.fig.src} alt={p.fig.alt} loading="lazy" /></a> : <img src={p.fig.src} alt={p.fig.alt} loading="lazy" />}
+          <span class="pub-figure-caption">{p.fig.caption}</span>
+        </div>
+      )}
     </div>
   ))}
-
-  <div class="pub-figure">
-    <img src="/lsa-fig2.png" alt="Overview of the LSA framework for improving temporal consistency in video generation" />
-    <span class="pub-figure-caption">Overview of LSA: a semantic feature consistency loss aligns DINOv2 representations of generated and ground-truth frames within dynamic-object regions during training, while inference remains unchanged.</span>
-  </div>
 </Base>
 
 <style>
