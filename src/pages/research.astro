@@ -10,6 +10,12 @@ const projects = [
       { label: 'project page', url: 'https://hidi.mirlanium.com' },
       { label: 'arXiv', url: 'https://arxiv.org/abs/2612.04834' },
     ],
+    open: true,
+    fig: {
+      src: '/hidi-teaser.webp',
+      alt: 'HiDi rollout: decoded RGB, DINOv2 features and segmentation/depth at 2, 4, 8 and 16 seconds',
+      href: 'https://hidi.mirlanium.com',
+    },
   },
   {
     title: 'nxtAIM',
@@ -27,11 +33,6 @@ const publications = [
     arxiv: 'https://arxiv.org/abs/2612.04834',
     page: 'https://hidi.mirlanium.com',
     code: 'coming soon',
-    fig: {
-      src: '/hidi-teaser.webp',
-      alt: 'HiDi rollout: decoded RGB, DINOv2 features and segmentation/depth at 2, 4, 8 and 16 seconds',
-      caption: 'HiDi predicts the future directly in uncompressed DINOv2-B feature space (middle, PCA for visualization). From the same predicted features, a decoder renders RGB (top) and linear heads read out segmentation and depth (bottom).',
-    },
   },
   {
     title: 'Localized Semantic Alignment for Temporally Consistent Driving Video Generation',
@@ -56,7 +57,7 @@ const publications = [
 
   <h2 class="section-title">Projects</h2>
   {projects.map((p) => (
-    <details class="project-item">
+    <details class="project-item" open={p.open}>
       <summary class="project-header">
         <span class="project-title">{p.title}</span>
         <span class="project-year">{p.year}</span>
@@ -69,6 +70,9 @@ const publications = [
             <a href={l.url} class="project-link-item">[{l.label}]</a>
           ))}
         </div>
+      )}
+      {p.fig && (
+        <a href={p.fig.href} class="pub-figure project-figure"><img src={p.fig.src} alt={p.fig.alt} loading="lazy" /></a>
       )}
     </details>
   ))}
@@ -100,5 +104,9 @@ const publications = [
   }
   details.project-item summary::-webkit-details-marker {
     display: none;
+  }
+  .project-figure {
+    display: block;
+    margin: 16px 0 8px;
   }
 </style>
