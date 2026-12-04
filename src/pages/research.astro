@@ -3,6 +3,15 @@ import Base from '../layouts/Base.astro';
 
 const projects = [
   {
+    title: 'HiDi',
+    year: '2026',
+    desc: 'A driving world model that generates 16 s of video autoregressively in the uncompressed feature space of a frozen DINOv2 encoder, with a single flow matching transformer. Interactive comparisons against six baselines across weather conditions.',
+    links: [
+      { label: 'project page', url: 'https://hidi.mirlanium.com' },
+      { label: 'arXiv', url: 'https://arxiv.org/abs/2612.04834' },
+    ],
+  },
+  {
     title: 'nxtAIM',
     year: '2024–present',
     desc: 'A federally funded research initiative using generative AI to create photorealistic synthetic driving data for training and validating autonomous driving perception. Leading Data Consolidation and Foundation Model training across consortium partners.',
@@ -11,6 +20,13 @@ const projects = [
 ];
 
 const publications = [
+  {
+    title: 'HiDi: Long-Horizon World Model Pretraining in High-Dimensional Semantic Space',
+    venue: 'arXiv preprint',
+    year: '2026',
+    arxiv: 'https://arxiv.org/abs/2612.04834',
+    page: 'https://hidi.mirlanium.com',
+  },
   {
     title: 'Localized Semantic Alignment for Temporally Consistent Driving Video Generation',
     venue: 'Published as Oral at IV2026',
@@ -53,7 +69,8 @@ const publications = [
       <span class="pub-meta">
         {p.venue}, {p.year} ·
         <a href={p.arxiv}> [arXiv]</a>
-        <a href={p.code}> [code]</a>
+        {p.page && <a href={p.page}> [project page]</a>}
+        {p.code && (p.code.startsWith('http') ? <a href={p.code}> [code]</a> : <span> [code {p.code}]</span>)}
       </span>
     </div>
   ))}
