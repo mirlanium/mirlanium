@@ -98,7 +98,8 @@ sup { font-size: 0.65em; }
 }
 .pill:hover { border-color: var(--fg); }
 .pill.disabled { color: var(--muted); cursor: not-allowed; }
-.pill.disabled::after { content: ' · soon'; }
+.pill.disabled::after { content: ' · ' attr(data-soon); }
+.pill.disabled:not([data-soon])::after { content: ' · soon'; }
 
 /* ─── Video frames ─── */
 .video-frame {
