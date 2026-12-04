@@ -185,7 +185,18 @@ const getManifest = () => (manifestPromise ||= fetch(`${EXPLORE.root}/manifest.j
     if (e.isIntersecting) {
       if (!started) {
         started = true;
-        getManifest().then((m) => { manifest = m; loadClip(); });
+        getManifest().then((m) => {
+          manifest = m;
+          // only offer conditions that have clips; start on the first one that does
+          const has = (k) => (m[k] || []).length > 0;
+          scBox.querySelectorAll('button').forEach((b) => (b.hidden = !has(b.dataset.scenario)));
+          if (!has(state.scenario)) {
+            const first = EXPLORE.scenarios.find((sc) => has(sc.key));
+            if (first) state.scenario = first.key;
+          }
+          scBox.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.scenario === state.scenario)));
+          loadClip();
+        });
       } else play();
     } else { vHidi.pause(); vBase.pause(); }
   }, { rootMargin: '100px' }).observe(root);
