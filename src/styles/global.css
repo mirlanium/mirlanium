@@ -117,6 +117,18 @@ a {
   font-style: italic;
 }
 
+.section-intro a {
+  text-decoration: underline;
+  text-decoration-color: var(--muted);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+  transition: text-decoration-color 0.2s;
+}
+
+.section-intro a:hover {
+  text-decoration-color: currentColor;
+}
+
 .body-text {
   font-size: 16px;
   line-height: 1.8;
