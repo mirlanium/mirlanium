@@ -1,0 +1,19 @@
+---
+// The HiDi preprint (arXiv 2612.04834) prints https://mirlanium.com/hidi as its project page.
+// Keep this redirect so that link always lands on the project site.
+const target = 'https://hidi.mirlanium.com/';
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta http-equiv="refresh" content={`0; url=${target}`} />
+    <link rel="canonical" href={target} />
+    <meta name="robots" content="noindex" />
+    <title>HiDi</title>
+    <script is:inline>location.replace('https://hidi.mirlanium.com/' + location.search + location.hash);</script>
+  </head>
+  <body>
+    <p>Redirecting to <a href={target}>hidi.mirlanium.com</a>…</p>
+  </body>
+</html>
