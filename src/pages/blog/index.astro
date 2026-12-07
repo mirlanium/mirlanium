@@ -10,7 +10,7 @@ const posts = (await getCollection('blog')).sort(
 <Base title="Blog" activePage="blog">
   <h1 class="page-title">Blog</h1>
   {posts.length === 0 && (
-    <p class="section-intro">Nothing here yet.</p>
+    <p class="section-intro">Be nice to me, I will populate this page soon</p>
   )}
   {posts.map((post) => (
     <a href={`/blog/${post.id}`} class="blog-item">
